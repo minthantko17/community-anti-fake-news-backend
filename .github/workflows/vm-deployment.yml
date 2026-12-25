@@ -53,14 +53,21 @@ jobs:
 
       - name: docker compose
         uses: appleboy/ssh-action@v1
+        env:
+          SUPABASE_ACCESS_KEY: ${{ secrets.SUPABASE_ACCESS_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          CORS_ALLOWED_ORIGINS: ${{ vars.CORS_ALLOWED_ORIGINS }}
         with:
+          envs: SUPABASE_ACCESS_KEY,SUPABASE_SECRET_KEY,JWT_SECRET,CORS_ALLOWED_ORIGINS
           host: ${{secrets.HOST_SERVER}}
           username: ${{ secrets.HOST_USER_NAME }}
           key: ${{ secrets.HOST_SSH_PRIVATE_KEY }}
           port: 22
           script: |
             cd /home/ubuntu/backend 
-            mv docker-compose-prod.yml docker-compose.yml 
+            mv docker-compose-prod.yml docker-compose.yml
+            (umask 077; printf '%s\n' "SUPABASE_ACCESS_KEY=$SUPABASE_ACCESS_KEY" "SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY" "JWT_SECRET=$JWT_SECRET" "CORS_ALLOWED_ORIGINS=$CORS_ALLOWED_ORIGINS" > .env)
             echo ${{ secrets.DOCKER_HUB_TOKEN }} | docker login --username ${{ secrets.DOCKER_HUB_USERNAME }} --password-stdin
             docker compose down
             docker compose pull
