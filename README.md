@@ -84,16 +84,9 @@ src/main/java/se331/project
 └── util/         mapper and Supabase storage
 ```
 
-### Data model
+### How voting works
 
-```mermaid
-erDiagram
-    USER ||--o| USER_PROFILE : has
-    USER ||--o{ TOKEN : owns
-    USER_PROFILE ||--o{ NEWS : reports
-    USER_PROFILE ||--o{ COMMENT : writes
-    NEWS ||--o{ COMMENT : receives
-```
+A story is marked **fake** when fake votes outnumber not-fake votes; otherwise, including a tie, it is **not fake**. Soft-deleting a comment removes its vote from the count, and restoring it adds the vote back.
 
 ---
 
@@ -101,7 +94,7 @@ erDiagram
 
 ### Prerequisites
 
-- JDK 17 (newer versions such as 24 fail to compile this project)
+- JDK 17
 - Docker with Docker Compose
 - A Supabase project with a storage bucket and S3 access keys
 
