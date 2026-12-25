@@ -1,12 +1,14 @@
 # Top-level key 'spring'
 spring:
+  config:
+    import: optional:file:.env[.properties] # local runs; Docker passes real env vars
   profiles:
     active:
       - db
   application:
     name: 331-backend
   datasource:
-    url: jdbc:mysql://localhost:3306/selabdb?createDatabaseIfNotExist=true&autoReconnect=true&characterEncoding=UTF-8&allowMultiQueries=true&allowPublicKeyRetrieval=true&useSSL=false&useUnicode=true
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/selabdb?createDatabaseIfNotExist=true&autoReconnect=true&characterEncoding=UTF-8&allowMultiQueries=true&allowPublicKeyRetrieval=true&useSSL=false&useUnicode=true
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     password: password
@@ -28,13 +30,15 @@ supabase:
     endpoint_output: https://pkpfakmiycauobjyogov.storage.supabase.co/storage/v1/object/public
     bucket: redhair
     region: ap-southeast-1
-    accessKey: 6d1828d0f5e3840270794a8ee176258d
-    secretKey: 8b015d5e1e4e0e86436d87282284ec6d20777a69e5bde4e40dd13c354829701f
+    accessKey: ${SUPABASE_ACCESS_KEY}
+    secretKey: ${SUPABASE_SECRET_KEY}
 
 application:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   security:
     jwt:
-      secret-key: 45ca55b5d46e1967633b8876bc9dccf2ff3f67591e4ca2822cf646cce3179b857e4b32186a8f4c5a191ef9c787e94608a5891da2259ba9419bce2e88cea04457
+      secret-key: ${JWT_SECRET}
       expiration: 86400000 # a day
       refresh-token:
         expiration: 604800000 # 7 day
